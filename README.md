@@ -20,7 +20,7 @@ npm run dev
 
 ## Model
 
-The production browser app uses a bundled TensorFlow.js **MNIST softmax classifier** (`public/models/`), trained on MNIST digits. It accepts a centered 28×28 grayscale drawing and returns probabilities for 0–9. The Python training pipeline remains included as a learning resource for training a deeper CNN locally.
+The production browser app uses a bundled TensorFlow.js **MNIST MLP** (`public/models/`): 784 inputs → Dense(512, ReLU) → Dense(64, ReLU) → 10-way softmax. It is trained on MNIST, reported at 98.01% test accuracy by the source model project, and runs locally in the browser. The Python training pipeline remains included as a learning resource for training a deeper CNN locally.
 
 This project is educational and should not be used for high-stakes handwriting decisions.
 
