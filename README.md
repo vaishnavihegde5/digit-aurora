@@ -1,34 +1,36 @@
 # Digit Aurora
 
-**A handwritten-digit recognizer that explains when it is unsure.**
+**A browser-based MNIST digit recognizer that explains when it is unsure.**
 
-Digit Aurora trains a compact CNN on MNIST and pairs each prediction with a **Confidence Compass**: the most likely digit, runner-up, entropy score, and an out-of-distribution warning for drawings that do not resemble MNIST digits.
+Digit Aurora pairs handwritten digit recognition with a **Confidence Compass**: the most likely digit, runner-up, entropy score, and a low-confidence warning.
 
 ## Highlights
 
-- CNN training pipeline with saved model and evaluation report
-- Interactive Streamlit canvas for drawing digits
+- Interactive Next.js canvas, deployed easily on Vercel
+- Bundled TensorFlow.js MNIST softmax classifier — no remote model request at inference time
 - Confidence Compass: top-3 probabilities, uncertainty meter, and "needs a second look" flag
 - Robustness lab: test the same digit under blur, rotation, and noise
 
 ## Quick start
 
 ```bash
-python -m venv .venv
-.venv\\Scripts\\activate
-pip install -r requirements.txt
-python train.py --epochs 5
-streamlit run app.py
+npm install
+npm run dev
 ```
 
-The first training run downloads MNIST automatically. This project is educational and should not be used for high-stakes handwriting decisions.
+## Model
+
+The production browser app uses a bundled TensorFlow.js **MNIST softmax classifier** (`public/models/`), trained on MNIST digits. It accepts a centered 28×28 grayscale drawing and returns probabilities for 0–9. The Python training pipeline remains included as a learning resource for training a deeper CNN locally.
+
+This project is educational and should not be used for high-stakes handwriting decisions.
 
 ## Structure
 
 ```
-app.py       # interactive dashboard
-train.py     # model training + report
-predictor.py # preprocessing, prediction, uncertainty logic
+app/                 # Vercel-ready Next.js interface
+public/models/       # bundled TensorFlow.js MNIST model + weights
+train.py             # optional local CNN training pipeline
+predictor.py         # Python preprocessing and uncertainty logic
 ```
 
 ## License
