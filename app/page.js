@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 
 // Bundled model and weights: no network dependency at prediction time.
-const MODEL_URL = "/models/model.json";
+// Versioned asset names prevent stale CDN weights from being paired with a newer manifest.
+const MODEL_URL = "/models/mnist-model-v2.json";
 export default function Home() {
   const canvas = useRef(null), model = useRef(null), drawing = useRef(false);
   const [ready,setReady] = useState(false), [result,setResult] = useState(null), [message,setMessage] = useState("Loading MNIST model…");
