@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const MODEL_URL = "https://storage.googleapis.com/tfjs-models/tfjs/mnist/model.json";
+// Official TensorFlow.js MNIST classifier (model + weights are CORS-enabled).
+const MODEL_URL = "https://storage.googleapis.com/tfjs-models/tfjs/mnist_v1/model.json";
 export default function Home() {
   const canvas = useRef(null), model = useRef(null), drawing = useRef(false);
   const [ready,setReady] = useState(false), [result,setResult] = useState(null), [message,setMessage] = useState("Loading MNIST model…");
