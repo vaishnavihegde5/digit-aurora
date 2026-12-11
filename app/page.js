@@ -20,7 +20,13 @@ export default function Home() {
     // background white here; a black fill would become a false white border.
     nctx.fillStyle="#fff";nctx.fillRect(0,0,28,28);
     const scale=Math.min(20/cw,20/ch),w=Math.max(1,Math.round(cw*scale)),h=Math.max(1,Math.round(ch*scale));
-    nctx.drawImage(crop,0,0,cw,ch,Math.round((28-w)/2),Math.round((28-h)/2),w,h);return normalized; };
+    nctx.drawImage(crop,0,0,cw,ch,Math.round((28-w)/2),Math.round((28-h)/2),w,h);
+    // Match MNIST placement: align the ink's center of mass, not merely the
+    // bounding rectangle. This matters most for slanted 2s and 7s.
+    const image=nctx.getImageData(0,0,28,28);let mass=0,mx=0,my=0;
+    for(let y=0;y<28;y++)for(let x=0;x<28;x++){const weight=255-image.data[(y*28+x)*4];mass+=weight;mx+=x*weight;my+=y*weight;}
+    if(mass){const dx=Math.round(14-mx/mass),dy=Math.round(14-my/mass);if(dx||dy){nctx.fillStyle="#fff";nctx.fillRect(0,0,28,28);nctx.putImageData(image,dx,dy);}}
+    return normalized; };
   const predict=async()=>{ if(!model.current)return;const normalized=prepare();if(!normalized){setMessage("Draw one clear digit before recognizing it.");return;}const tf=await import("@tensorflow/tfjs");const input=tf.tidy(()=>tf.browser.fromPixels(normalized,1).toFloat().div(255).mul(-1).add(1).reshape([1,784]));const output=model.current.execute(input,"out/Softmax");const p=Array.from(await output.data());input.dispose();output.dispose();const order=p.map((v,i)=>[i,v]).sort((a,b)=>b[1]-a[1]);const entropy=-p.reduce((s,v)=>s+v*Math.log(v+1e-10),0)/Math.log(10);setResult({top:order.slice(0,3),entropy,review:order[0][1]<.75||entropy>.55}); };
   return <main><p className="eyebrow">Browser ML · No image upload</p><h1>✦ Digit Aurora</h1><p className="muted">A handwritten-digit recognizer with a Confidence Compass. Your drawing stays in this browser.</p><section className="grid"><div className="panel"><canvas ref={canvas} width="280" height="280" onPointerDown={start} onPointerMove={move} onPointerUp={()=>drawing.current=false} onPointerLeave={()=>drawing.current=false}/><div className="controls"><button onClick={predict} disabled={!ready}>Recognize</button><button className="secondary" onClick={clear}>Clear</button></div></div><div className="panel"><p className="muted">{message}</p>{result ? <><div className="digit">{result.top[0][0]}</div><b>{(result.top[0][1]*100).toFixed(1)}% confidence</b><p>{result.review?"Take a second look: this prediction is uncertain.":"Confidence Compass: strong match."}</p><div className="bars">{result.top.map(([d,p])=><div key={d}><span>{d} · {(p*100).toFixed(1)}%</span><div className="bar"><i style={{width:`${p*100}%`}}/></div></div>)}</div><p className="muted">Uncertainty: {(result.entropy*100).toFixed(1)}%</p></>:<p>Draw a single digit, then select <b>Recognize</b>.</p>}</div></section></main>;
 }
