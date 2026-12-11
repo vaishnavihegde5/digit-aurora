@@ -1,38 +1,82 @@
 # Digit Aurora
 
-**A browser-based MNIST digit recognizer that explains when it is unsure.**
+> Private, browser-based handwritten-digit recognition with confidence-aware results.
 
-Digit Aurora pairs handwritten digit recognition with a **Confidence Compass**: the most likely digit, runner-up, entropy score, and a low-confidence warning.
+**Live demo:** [digit-aurora.vercel.app](https://digit-aurora.vercel.app/) · **Deployment:** Vercel · **Runtime:** Next.js
 
-## Highlights
+## Overview
 
-- Interactive Next.js canvas, deployed easily on Vercel
-- Bundled TensorFlow.js MNIST softmax classifier — no remote model request at inference time
-- Confidence Compass: top-3 probabilities, uncertainty meter, and "needs a second look" flag
-- Robustness lab: test the same digit under blur, rotation, and noise
+Digit Aurora classifies one digit drawn on a canvas entirely in the browser. It converts the sketch to an MNIST-compatible image, executes TensorFlow.js locally, and shows the leading prediction, alternatives, and uncertainty.
 
-## Quick start
+## Key features
+
+- Pointer-friendly drawing canvas
+- No image upload: model execution stays in the browser
+- Crop, 20-pixel scaling, inversion, and center-of-mass alignment
+- Confidence Compass: top-three probabilities and entropy-based review signal
+
+## Architecture and model
+
+```text
+Canvas -> MNIST preprocessing -> TensorFlow.js graph model -> probabilities -> Confidence Compass
+```
+
+The production model is an MNIST MLP: `784 -> Dense(512, ReLU) -> Dense(64, ReLU) -> Dense(10, Softmax)`. The bundled TensorFlow.js model is under `public/models/`; the included Python files are learning-oriented CNN/preprocessing references.
+
+## Workflow
+
+1. Draw one digit.
+2. The app crops the ink, scales it to fit 20×20 pixels, centers its ink mass in a 28×28 image, and inverts it to MNIST-style white ink.
+3. The model returns ten probabilities.
+4. The UI displays top matches and a confidence review signal.
+
+## Evaluation and insights
+
+The source MLP reports **98.01% MNIST test accuracy**. This is a dataset benchmark, not a guarantee for arbitrary trackpad, touchscreen, or mouse writing. The app surfaces uncertainty because unusual stroke styles can differ from MNIST.
+
+## Tech stack
+
+Next.js 15 · React 19 · TensorFlow.js 4 · Canvas API · Pointer Events · Vercel
+
+## Repository structure
+
+```text
+app/                    # Next.js interface and browser inference
+public/models/          # Versioned TensorFlow.js manifests and weights
+train.py                # Optional local CNN-training reference
+predictor.py            # Python preprocessing/uncertainty reference
+```
+
+## Installation and setup
 
 ```bash
+git clone https://github.com/vaishnavihegde5/digit-aurora.git
+cd digit-aurora
 npm install
 npm run dev
 ```
 
-## Model
+Open `http://localhost:3000`. Use `npm run build` followed by `npm start` for a production build.
 
-The production browser app uses a bundled TensorFlow.js **MNIST MLP** (`public/models/`): 784 inputs → Dense(512, ReLU) → Dense(64, ReLU) → 10-way softmax. It is trained on MNIST, reported at 98.01% test accuracy by the source model project, and runs locally in the browser. The Python training pipeline remains included as a learning resource for training a deeper CNN locally.
+## Inference API reference
 
-This project is educational and should not be used for high-stakes handwriting decisions.
+The deployed app intentionally exposes no HTTP inference endpoint.
 
-## Structure
+| Client step | Input | Output |
+| --- | --- | --- |
+| `prepare()` | Canvas pixels | Normalized 28×28 digit canvas |
+| `model.execute(input, "out/Softmax")` | `[1, 784]` float tensor | Ten class probabilities |
+| `predict()` | Current drawing | Top-three predictions and uncertainty |
 
+## Docker deployment
+
+```bash
+docker build -t digit-aurora .
+docker run --rm -p 3000:3000 digit-aurora
 ```
-app/                 # Vercel-ready Next.js interface
-public/models/       # bundled TensorFlow.js MNIST model + weights
-train.py             # optional local CNN training pipeline
-predictor.py         # Python preprocessing and uncertainty logic
-```
+
+Then visit `http://localhost:3000`. The public deployment is hosted on Vercel.
 
 ## License
 
-MIT
+Licensed under the [MIT License](LICENSE).
