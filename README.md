@@ -18,7 +18,9 @@ Digit Aurora classifies one digit drawn on a canvas entirely in the browser. It 
 ## Architecture and model
 
 ```text
-Canvas -> MNIST preprocessing -> TensorFlow.js graph model -> probabilities -> Confidence Compass
+┌────────┐   ┌─────────────┐   ┌───────────┐   ┌────────────┐
+│ Canvas │ → │ MNIST prep  │ → │ TF.js MLP │ → │ Confidence │
+└────────┘   └─────────────┘   └───────────┘   └────────────┘
 ```
 
 The production model is an MNIST MLP: `784 -> Dense(512, ReLU) -> Dense(64, ReLU) -> Dense(10, Softmax)`. The bundled TensorFlow.js model is under `public/models/`; the included Python files are learning-oriented CNN/preprocessing references.
